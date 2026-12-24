@@ -1,9 +1,49 @@
+# Python bytecode and environments
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+.Python
+.venv/
 venv/
+env/
+ENV/
+pip-wheel-metadata/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Local configuration and secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Runtime state, logs, and generated output
 *.log
-outputs/
-data/
+*.pid
+real_siem_db.json
+data/*
+!data/.gitkeep
+outputs/*
+!outputs/.gitkeep
+logs/*
+!logs/.gitkeep
+monitor/*.log
+siem_logs/*.log
+evidence/*.log
+
+# Archives generated locally
 *.tar.gz
 *.zip
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
