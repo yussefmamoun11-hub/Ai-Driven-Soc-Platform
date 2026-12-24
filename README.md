@@ -1,75 +1,159 @@
 # AI-Driven SOC Platform
 
-An enterprise-style Security Operations Center (SOC) simulation platform
-designed to emulate real-world cyber defense operations using a modular
-and extensible Python architecture.
+A hands-on Security Operations Center (SOC) lab that combines a controlled SSH attack-simulation CLI with a live Linux authentication-log monitoring dashboard.
 
-This platform focuses on simulating how modern SOC teams detect, analyze,
-and respond to security incidents in realistic environments.
+The repository is intended for cybersecurity education, defensive validation, and demonstrations in an isolated environment. It is a working lab prototype, not a hardened production SIEM.
 
----
+## What the project currently includes
 
-## 🎯 Project Objective
+### Live SOC / SIEM dashboard
 
-The goal of this project is to build a practical SOC lab that demonstrates:
+The unified service in `soc_unified_8080_live.py` serves the dashboard from `index.html` and listens on **port 8080**.
 
-- Attack simulation from a Red Team perspective
-- Detection and analysis from a Blue Team perspective
-- Automation-ready architecture for future AI-driven monitoring
-- Clean, enterprise-level system design
+Its current log-monitoring path:
 
-This project is intentionally designed as a **platform**, not a single tool.
+- Watches `/var/log/auth.log` for new entries.
+- Recognizes failed SSH password attempts, successful SSH logins, and `sudo` activity.
+- Assigns event types, severity labels, and scores using pattern-based rules.
+- Correlates repeated failed SSH attempts from the same source IP. Five or more failures inside a 60-second window produce a correlated critical event.
+- Persists observed events in `real_siem_db.json`.
+- Publishes live updates through Flask-SocketIO.
 
----
+The current live service uses explicit log patterns and threshold-based correlation. The repository contains additional AI/SOC modules and prototypes, but the live service should not be described as a trained-ML detection pipeline unless those components are separately configured and validated.
 
-## 🧠 Core Components
+### Attack-simulation CLI
 
-- **soc_tool**
-  - CLI-based interaction layer
-  - Hosts the attack simulation engine
+The command-line entry point is `main.py`, which launches `src/soc_tool/attack_engine.py`.
 
-- **attack_engine**
-  - Simulates realistic attack scenarios
-  - Generates events and evidence for detection
+The interactive tool includes workflows for reconnaissance, an SSH attack simulation, a full lifecycle demonstration, run management, and evidence review. It uses Paramiko for SSH connectivity and writes its run evidence under `~/redteam/evidence`, with state and logs under `~/redteam`.
 
-- **detection_engine**
-  - Processes simulated events
-  - Applies detection logic and security rules
+**Use this tool only against systems you own or have explicit permission to test, preferably inside an isolated lab network.**
 
-- **core**
-  - Shared logic and orchestration
-  - Designed for future AI/ML integration
+## Architecture at a glance
 
----
+```text
+AI-Driven-Soc-Platform/
+├── main.py                         # CLI entry point
+├── soc_unified_8080_live.py        # Live dashboard / SIEM service
+├── index.html                      # Dashboard served by the live service
+├── src/
+│   ├── soc_tool/                   # SSH attack-simulation CLI
+│   ├── detection_engine/           # Detection-engine package area
+│   └── core/                       # Shared core package area
+├── frontend/                       # Frontend assets and iterations
+├── monitor/                        # Monitor-side frontend assets
+├── data/                           # Runtime / supporting data
+├── evidence/                       # Project evidence
+├── incidents/                      # Incident artifacts
+├── logs/                           # Log artifacts
+├── outputs/                        # Generated outputs
+├── siem_logs/                      # SIEM log data
+├── timeline/                       # Timeline and metrics data
+├── docs/
+│   ├── diagnostics/
+│   ├── notes/
+│   ├── reference/
+│   ├── reports/
+│   └── reviews/
+├── backups/                        # Existing installer/runtime backup area
+└── archive/
+    ├── backups/                    # Historical backup files
+    └── diagnostic-dumps/           # Archived raw diagnostic chunks
+```
 
-## 🏗 Architecture Philosophy
+Operational shell scripts remain in the repository root to avoid changing paths that existing scripts may rely on. Review their contents before running them: some scripts contain machine-specific project paths and assume a local `venv/` directory.
 
-- Modular and scalable design
-- Clear separation of responsibilities
-- Enterprise SOC–inspired structure
-- Built to evolve into a full monitoring and alerting platform
+## Technology
 
----
+- **Python** for the SOC tooling and live service.
+- **Flask** for HTTP routes and dashboard delivery.
+- **Flask-SocketIO** and **Eventlet** for live browser updates.
+- **Paramiko** for SSH connectivity in the lab simulation tool.
+- **HTML, CSS, and JavaScript** for the dashboard interface.
+- **JSON** for local event persistence and supporting data.
 
-## 🚀 Roadmap
+## Getting started
 
-- [ ] Expand attack simulation scenarios
-- [ ] Implement rule-based detection engine
-- [ ] Centralized event logging and evidence tracking
-- [ ] SOC-style alert lifecycle management
-- [ ] AI-driven alert prioritization and correlation
-- [ ] Monitoring dashboard (future phase)
+### 1. Clone the repository
 
----
+```bash
+git clone https://github.com/yussefmamoun11-hub/Ai-Driven-Soc-Platform.git
+cd Ai-Driven-Soc-Platform
+```
 
-## ⚠️ Disclaimer
+### 2. Create a virtual environment
 
-This project is developed strictly for educational, defensive security,
-and research purposes. No malicious usage is intended.
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+```
 
----
+### 3. Install the Python dependencies
 
-## 👥 Collaboration
+```bash
+python -m pip install -r requirements.txt
+```
 
-This project is actively developed by a team.
-All contributors have full access to this repository for this project only.
+The live dashboard reads `/var/log/auth.log`. Make sure this file exists on the Linux host and that the account running the service has permission to read it. The service will wait while the file is unavailable.
+
+## Run the live dashboard
+
+From the repository root, with the virtual environment activated:
+
+```bash
+python soc_unified_8080_live.py
+```
+
+Open:
+
+```text
+http://127.0.0.1:8080
+```
+
+The service binds to `0.0.0.0:8080` by default. See the security notes below before using it on a shared network.
+
+### Live HTTP endpoints
+
+| Endpoint | Purpose |
+|---|---|
+| `/api/live/events` | Returns recent in-memory events, or persisted events when the live buffer is empty |
+| `/api/live/packets` | Reads the packet data from `data/network_packets.json` when available |
+| `/api/live/correlation` | Returns the current in-memory event timeline |
+
+The Socket.IO service emits `soc_event`, `packet_event`, and `correlation_event`. On connection, the client receives a `soc_bootstrap` payload.
+
+## Run the CLI
+
+From the repository root, with the dependencies installed:
+
+```bash
+python main.py
+```
+
+The CLI opens an interactive menu for its available lab workflows. Review the target and configuration before starting any active test. Do not point the tool at public IP addresses, third-party infrastructure, or systems outside your authorized test scope.
+
+## Important implementation details
+
+- The live service currently reads `/var/log/auth.log` and stores event history in `real_siem_db.json` at the repository root.
+- The dashboard is served from the repository root, and the service includes a catch-all static-file route.
+- Several operational scripts assume a specific developer filesystem path and a pre-existing `venv/`. They are not portable deployment scripts as-is.
+- The project contains historical backups, diagnostic exports, and evolving frontend iterations. These have been grouped into `archive/` and `docs/` without changing their contents.
+- `backups/` remains at the root because existing installation scripts use it as their backup destination.
+
+## Security and usage notes
+
+This is a demonstration environment and **must not be exposed directly to the public internet**.
+
+The current live service has no visible authentication layer, exposes its API routes without authentication, configures permissive Socket.IO CORS, binds to all interfaces, and serves static files from the repository root. Keep it on a trusted, isolated lab network. Do not commit credentials, tokens, private keys, or sensitive production logs to this repository.
+
+The attack-simulation CLI can perform active network operations. Use it only in a controlled environment and only with explicit authorization.
+
+## Project status
+
+The repository is an evolving SOC lab. The live dashboard, log-pattern detection, event correlation, and SSH simulation workflow are present in the current code. Other modules and scripts represent supporting components or development iterations and should be evaluated individually before being treated as production-ready capabilities.
+
+## Maintainer
+
+**Yussef Mamoun**  
+GitHub: [@yussefmamoun11-hub](https://github.com/yussefmamoun11-hub)
