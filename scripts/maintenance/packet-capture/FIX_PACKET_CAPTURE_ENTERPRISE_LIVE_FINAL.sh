@@ -9,7 +9,7 @@ TS=$(date +"%Y%m%d_%H%M%S")
 BACKUP="/home/youssef-amr/soc_project_BACKUP_PACKET_ENTERPRISE_$TS"
 cp -r "$PROJECT" "$BACKUP"
 
-cat > packet_capture_live_writer.py <<'PY'
+cat > services/network/packet_capture_live_writer.py <<'PY'
 #!/usr/bin/env python3
 import json, re
 from pathlib import Path
@@ -71,17 +71,17 @@ if __name__ == "__main__":
     main()
 PY
 
-chmod +x packet_capture_live_writer.py
+chmod +x services/network/packet_capture_live_writer.py
 
 cat > scripts/runtime/packet_capture_live_service.sh <<'SH'
 #!/bin/bash
 cd /home/youssef-amr/soc_project || exit 1
 
-python3 packet_capture_live_writer.py
+python3 services/network/packet_capture_live_writer.py
 
 inotifywait -m -e modify,close_write,create,move /var/log/auth.log 2>/dev/null |
 while read line; do
-  python3 packet_capture_live_writer.py
+  python3 services/network/packet_capture_live_writer.py
 done
 SH
 
@@ -209,7 +209,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable soc-packet-capture-live.service
 sudo systemctl restart soc-packet-capture-live.service
 
-python3 packet_capture_live_writer.py || true
+python3 services/network/packet_capture_live_writer.py || true
 
 echo "DONE"
 echo "Backup: $BACKUP"

@@ -7,7 +7,7 @@ TS=$(date +"%Y%m%d_%H%M%S")
 BACKUP="/home/youssef-amr/soc_project_BACKUP_PACKET_FINAL_$TS"
 cp -r /home/youssef-amr/soc_project "$BACKUP"
 
-cat > packet_capture_fix.js <<'JS'
+cat > frontend/patches/packet_capture_fix.js <<'JS'
 (function () {
   console.log("Packet Capture Fix Active");
 
@@ -119,15 +119,15 @@ for f in index.html frontend/index.html monitor/frontend/index.html; do
   dir=$(dirname "$f")
 
   if [ "$dir" != "." ]; then
-    cp packet_capture_fix.js "$dir/packet_capture_fix.js"
+    cp frontend/patches/packet_capture_fix.js "$dir/packet_capture_fix.js"
   fi
 
-  if ! grep -q "packet_capture_fix.js" "$f"; then
-    sed -i 's#</body>#<script src="packet_capture_fix.js"></script>\n</body>#i' "$f"
+  if ! grep -q "frontend/patches/packet_capture_fix.js" "$f"; then
+    sed -i 's#</body>#<script src="frontend/patches/packet_capture_fix.js"></script>\n</body>#i' "$f"
   fi
 done
 
-python3 update_packet_capture.py 2>/dev/null || true
+python3 services/network/update_packet_capture.py 2>/dev/null || true
 sudo systemctl restart soc-live-panels.service
 
 echo "DONE"

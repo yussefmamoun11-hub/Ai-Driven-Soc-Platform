@@ -3,7 +3,7 @@ set -e
 
 cd /home/youssef-amr/soc_project
 
-cat > force_packet_capture_dom_v2.js <<'JS'
+cat > frontend/patches/force_packet_capture_dom_v2.js <<'JS'
 (function () {
   console.log("FORCE Packet Capture DOM V2 Active");
 
@@ -65,10 +65,10 @@ JS
 for f in index.html frontend/index.html monitor/frontend/index.html; do
   [ -f "$f" ] || continue
   dir=$(dirname "$f")
-  [ "$dir" != "." ] && cp force_packet_capture_dom_v2.js "$dir/force_packet_capture_dom_v2.js"
+  [ "$dir" != "." ] && cp frontend/patches/force_packet_capture_dom_v2.js "$dir/force_packet_capture_dom_v2.js"
 
-  if ! grep -q "force_packet_capture_dom_v2.js" "$f"; then
-    sed -i 's#</body>#<script src="force_packet_capture_dom_v2.js"></script>\n</body>#i' "$f"
+  if ! grep -q "frontend/patches/force_packet_capture_dom_v2.js" "$f"; then
+    sed -i 's#</body>#<script src="frontend/patches/force_packet_capture_dom_v2.js"></script>\n</body>#i' "$f"
   fi
 done
 

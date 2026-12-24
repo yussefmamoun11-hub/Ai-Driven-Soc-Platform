@@ -3,7 +3,7 @@ set -e
 
 cd /home/youssef-amr/soc_project
 
-cat > force_packet_capture_override.js <<'JS'
+cat > frontend/patches/force_packet_capture_override.js <<'JS'
 (function () {
   console.log("FORCE Packet Capture Override Active");
 
@@ -106,11 +106,11 @@ for f in index.html frontend/index.html monitor/frontend/index.html; do
   dir=$(dirname "$f")
 
   if [ "$dir" != "." ]; then
-    cp force_packet_capture_override.js "$dir/force_packet_capture_override.js"
+    cp frontend/patches/force_packet_capture_override.js "$dir/force_packet_capture_override.js"
   fi
 
-  if ! grep -q "force_packet_capture_override.js" "$f"; then
-    sed -i 's#</body>#<script src="force_packet_capture_override.js"></script>\n</body>#i' "$f"
+  if ! grep -q "frontend/patches/force_packet_capture_override.js" "$f"; then
+    sed -i 's#</body>#<script src="frontend/patches/force_packet_capture_override.js"></script>\n</body>#i' "$f"
   fi
 done
 
