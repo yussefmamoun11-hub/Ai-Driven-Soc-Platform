@@ -33,11 +33,16 @@ The interactive tool includes workflows for reconnaissance, an SSH attack simula
 
 ```text
 AI-Driven-Soc-Platform/
+├── .gitignore
 ├── README.md
 ├── requirements.txt
+├── version.txt
 ├── main.py                         # CLI entry point
 ├── soc_unified_8080_live.py        # Live dashboard service (port 8080)
 ├── index.html                      # Dashboard served by the live service
+├── script.js                       # Existing dashboard script asset
+├── enterprise_siem.json            # Supporting SIEM data
+├── real_siem_db.json               # Live service event store
 ├── src/
 │   ├── soc_tool/                   # SSH attack-simulation CLI
 │   ├── detection_engine/           # Detection package area
