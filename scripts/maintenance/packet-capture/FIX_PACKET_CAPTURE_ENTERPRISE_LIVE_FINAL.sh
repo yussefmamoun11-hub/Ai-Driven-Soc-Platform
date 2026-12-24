@@ -87,7 +87,7 @@ SH
 
 chmod +x scripts/runtime/packet_capture_live_service.sh
 
-cat > packet_capture_inline_patch.txt <<'JS'
+cat > docs/notes/packet_capture_inline_patch.txt <<'JS'
 <script>
 (function(){
   console.log("ENTERPRISE PACKET CAPTURE LIVE ACTIVE");

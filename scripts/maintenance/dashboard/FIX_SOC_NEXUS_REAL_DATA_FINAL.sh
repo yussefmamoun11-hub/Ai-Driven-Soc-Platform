@@ -373,9 +373,9 @@ p.write_text(s)
 PY
 
 if [ "$SERVE_ROOT" != "$PROJECT" ]; then
-  sudo cp frontend/patches/soc_nexus_truth_controller.js "$SERVE_ROOT/frontend/patches/soc_nexus_truth_controller.js"
+  sudo cp frontend/patches/soc_nexus_truth_controller.js "$SERVE_ROOT/soc_nexus_truth_controller.js"
 else
-  cp frontend/patches/soc_nexus_truth_controller.js "$SERVE_ROOT/frontend/patches/soc_nexus_truth_controller.js"
+  cp frontend/patches/soc_nexus_truth_controller.js "$SERVE_ROOT/soc_nexus_truth_controller.js"
 fi
 
 nohup python3 services/monitoring/soc_nexus_truth_writer.py > runtime/truth_writer.log 2>&1 &
