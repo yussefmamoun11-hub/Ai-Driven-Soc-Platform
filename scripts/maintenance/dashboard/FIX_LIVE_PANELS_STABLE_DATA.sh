@@ -4,7 +4,7 @@ cd /home/youssef-amr/soc_project
 
 mkdir -p data outputs runtime
 
-cat > soc_live_panels_stable_writer.py <<'PY'
+cat > services/monitoring/soc_live_panels_stable_writer.py <<'PY'
 #!/usr/bin/env python3
 import os, re, json, time, datetime
 from pathlib import Path
@@ -203,14 +203,14 @@ if __name__ == "__main__":
     main()
 PY
 
-chmod +x soc_live_panels_stable_writer.py
+chmod +x services/monitoring/soc_live_panels_stable_writer.py
 
 mkdir -p runtime
 sudo chown -R $USER:$USER runtime data outputs
 
-pkill -f soc_live_panels_stable_writer.py 2>/dev/null || true
+pkill -f services/monitoring/soc_live_panels_stable_writer.py 2>/dev/null || true
 
-nohup python3 soc_live_panels_stable_writer.py > runtime/stable_panels.log 2>&1 &
+nohup python3 services/monitoring/soc_live_panels_stable_writer.py > runtime/stable_panels.log 2>&1 &
 
 echo "✅ Stable panels writer started"
 tail -20 runtime/stable_panels.log

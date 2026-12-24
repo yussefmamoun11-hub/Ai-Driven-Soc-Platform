@@ -14,9 +14,9 @@ mkdir -p backups/real_data_fix_$(date +%Y%m%d_%H%M%S)
 BKP=$(ls -td backups/real_data_fix_* | head -1)
 cp "$SERVE_ROOT/index.html" "$BKP/index.html.bak" 2>/dev/null || sudo cp "$SERVE_ROOT/index.html" "$BKP/index.html.bak"
 
-pkill -f soc_panel_live_distributor.py 2>/dev/null || true
-pkill -f soc_nexus_live_state_writer.py 2>/dev/null || true
-pkill -f soc_ai_full_pipeline_live.py 2>/dev/null || true
+pkill -f services/monitoring/soc_panel_live_distributor.py 2>/dev/null || true
+pkill -f services/monitoring/soc_nexus_live_state_writer.py 2>/dev/null || true
+pkill -f services/ai/soc_ai_full_pipeline_live.py 2>/dev/null || true
 
 mkdir -p outputs data runtime
 
@@ -27,7 +27,7 @@ if [ "$SERVE_ROOT" != "$PROJECT" ]; then
   sudo ln -s "$PROJECT/data" "$SERVE_ROOT/data"
 fi
 
-cat > soc_nexus_truth_writer.py <<'PY'
+cat > services/monitoring/soc_nexus_truth_writer.py <<'PY'
 #!/usr/bin/env python3
 import re,json,time,datetime,os
 from pathlib import Path
@@ -230,7 +230,7 @@ if __name__=="__main__":
     main()
 PY
 
-cat > soc_nexus_truth_controller.js <<'JS'
+cat > frontend/patches/soc_nexus_truth_controller.js <<'JS'
 (function(){
   console.log("[SOC NEXUS TRUTH CONTROLLER ACTIVE]");
 
@@ -350,14 +350,14 @@ if "</html>" in s:
     s=s[:s.index("</html>")+len("</html>")]
 
 bad=[
- '<script src="soc_nexus_stable_single_controller.js"></script>',
- '<script src="soc_nexus_stable_dom.js"></script>',
- '<script src="soc_nexus_final_panels.js"></script>',
- '<script src="packet_stream_dashboard_patch.js"></script>',
- '<script src="packet_capture_fix.js"></script>',
- '<script src="force_packet_capture_override.js"></script>',
- '<script src="force_packet_capture_dom_v2.js"></script>',
- '<script src="soc_packet_enterprise_fix.js"></script>',
+ '<script src="frontend/patches/soc_nexus_stable_single_controller.js"></script>',
+ '<script src="frontend/patches/soc_nexus_stable_dom.js"></script>',
+ '<script src="frontend/patches/soc_nexus_final_panels.js"></script>',
+ '<script src="frontend/patches/packet_stream_dashboard_patch.js"></script>',
+ '<script src="frontend/patches/packet_capture_fix.js"></script>',
+ '<script src="frontend/patches/force_packet_capture_override.js"></script>',
+ '<script src="frontend/patches/force_packet_capture_dom_v2.js"></script>',
+ '<script src="frontend/patches/soc_packet_enterprise_fix.js"></script>',
 ]
 for b in bad:
     s=s.replace(b,"")
@@ -366,19 +366,19 @@ for b in bad:
 s=s.replace("setInterval(refreshAll, REFRESH_MS);","// disabled by truth controller")
 s=s.replace("setInterval(refreshExtended, _MS);","// disabled by truth controller")
 
-if '<script src="soc_nexus_truth_controller.js"></script>' not in s:
-    s=s.replace("</body>", '<script src="soc_nexus_truth_controller.js"></script>\\n</body>')
+if '<script src="frontend/patches/soc_nexus_truth_controller.js"></script>' not in s:
+    s=s.replace("</body>", '<script src="frontend/patches/soc_nexus_truth_controller.js"></script>\\n</body>')
 
 p.write_text(s)
 PY
 
 if [ "$SERVE_ROOT" != "$PROJECT" ]; then
-  sudo cp soc_nexus_truth_controller.js "$SERVE_ROOT/soc_nexus_truth_controller.js"
+  sudo cp frontend/patches/soc_nexus_truth_controller.js "$SERVE_ROOT/frontend/patches/soc_nexus_truth_controller.js"
 else
-  cp soc_nexus_truth_controller.js "$SERVE_ROOT/soc_nexus_truth_controller.js"
+  cp frontend/patches/soc_nexus_truth_controller.js "$SERVE_ROOT/frontend/patches/soc_nexus_truth_controller.js"
 fi
 
-nohup python3 soc_nexus_truth_writer.py > runtime/truth_writer.log 2>&1 &
+nohup python3 services/monitoring/soc_nexus_truth_writer.py > runtime/truth_writer.log 2>&1 &
 
 sleep 1
 echo "===== TEST URLS ====="

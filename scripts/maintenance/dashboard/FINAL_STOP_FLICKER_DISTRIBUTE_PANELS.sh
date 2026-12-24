@@ -6,7 +6,7 @@ mkdir -p backups/final_no_flicker_$(date +%Y%m%d_%H%M%S)
 BKP=$(ls -td backups/final_no_flicker_* | head -1)
 
 cp -a index.html "$BKP/index.html.bak"
-cp -a soc_nexus_live_state_writer.py "$BKP/soc_nexus_live_state_writer.py.bak" 2>/dev/null || true
+cp -a services/monitoring/soc_nexus_live_state_writer.py "$BKP/soc_nexus_live_state_writer.py.bak" 2>/dev/null || true
 
 echo "[1] Disable conflicting JS only..."
 python3 - <<'PY'
@@ -15,22 +15,22 @@ p=Path("index.html")
 s=p.read_text()
 
 conflicts=[
-  '<script src="packet_capture_fix.js"></script>',
-  '<script src="force_packet_capture_override.js"></script>',
-  '<script src="force_packet_capture_dom_v2.js"></script>',
-  '<script src="soc_packet_enterprise_fix.js"></script>'
+  '<script src="frontend/patches/packet_capture_fix.js"></script>',
+  '<script src="frontend/patches/force_packet_capture_override.js"></script>',
+  '<script src="frontend/patches/force_packet_capture_dom_v2.js"></script>',
+  '<script src="frontend/patches/soc_packet_enterprise_fix.js"></script>'
 ]
 for c in conflicts:
     s=s.replace(c, f'<!-- disabled-final-no-flicker {c} -->')
 
-if '<script src="soc_nexus_final_panels.js"></script>' not in s:
-    s=s.replace('</body>', '<script src="soc_nexus_final_panels.js"></script>\n</body>')
+if '<script src="frontend/patches/soc_nexus_final_panels.js"></script>' not in s:
+    s=s.replace('</body>', '<script src="frontend/patches/soc_nexus_final_panels.js"></script>\n</body>')
 
 p.write_text(s)
 PY
 
 echo "[2] Create clean final writer..."
-cat > soc_nexus_live_state_writer.py <<'PY'
+cat > services/monitoring/soc_nexus_live_state_writer.py <<'PY'
 #!/usr/bin/env python3
 import re,json,time,datetime
 from pathlib import Path
@@ -184,7 +184,7 @@ if __name__=="__main__":
 PY
 
 echo "[3] Create final DOM distributor..."
-cat > soc_nexus_final_panels.js <<'JS'
+cat > frontend/patches/soc_nexus_final_panels.js <<'JS'
 (function(){
   console.log("[FINAL SOC NEXUS DISTRIBUTOR RUNNING]");
 
@@ -308,9 +308,9 @@ cat > soc_nexus_final_panels.js <<'JS'
 JS
 
 echo "[4] Restart writer..."
-pkill -f soc_live_panels_stable_writer.py 2>/dev/null || true
-pkill -f soc_nexus_live_state_writer.py 2>/dev/null || true
-nohup python3 soc_nexus_live_state_writer.py > runtime/nexus_live_state.log 2>&1 &
+pkill -f services/monitoring/soc_live_panels_stable_writer.py 2>/dev/null || true
+pkill -f services/monitoring/soc_nexus_live_state_writer.py 2>/dev/null || true
+nohup python3 services/monitoring/soc_nexus_live_state_writer.py > runtime/nexus_live_state.log 2>&1 &
 
 sleep 2
 tail -20 runtime/nexus_live_state.log

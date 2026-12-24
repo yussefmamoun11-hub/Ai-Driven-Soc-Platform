@@ -17,26 +17,26 @@ if "</html>" in s:
 
 # عطّل السكريبتات المتعارضة
 remove = [
-    '<script src="packet_stream_dashboard_patch.js"></script>',
-    '<script src="soc_nexus_final_panels.js"></script>',
-    '<script src="soc_nexus_stable_dom.js"></script>',
-    '<script src="packet_capture_fix.js"></script>',
-    '<script src="force_packet_capture_override.js"></script>',
-    '<script src="force_packet_capture_dom_v2.js"></script>',
-    '<script src="soc_packet_enterprise_fix.js"></script>',
+    '<script src="frontend/patches/packet_stream_dashboard_patch.js"></script>',
+    '<script src="frontend/patches/soc_nexus_final_panels.js"></script>',
+    '<script src="frontend/patches/soc_nexus_stable_dom.js"></script>',
+    '<script src="frontend/patches/packet_capture_fix.js"></script>',
+    '<script src="frontend/patches/force_packet_capture_override.js"></script>',
+    '<script src="frontend/patches/force_packet_capture_dom_v2.js"></script>',
+    '<script src="frontend/patches/soc_packet_enterprise_fix.js"></script>',
 ]
 
 for x in remove:
     s=s.replace(x, "")
 
 # أضف سكريبت واحد فقط قبل </body>
-if '<script src="soc_nexus_stable_single_controller.js"></script>' not in s:
-    s=s.replace("</body>", '<script src="soc_nexus_stable_single_controller.js"></script>\n</body>')
+if '<script src="frontend/patches/soc_nexus_stable_single_controller.js"></script>' not in s:
+    s=s.replace("</body>", '<script src="frontend/patches/soc_nexus_stable_single_controller.js"></script>\n</body>')
 
 p.write_text(s)
 PY
 
-cat > soc_nexus_stable_single_controller.js <<'JS'
+cat > frontend/patches/soc_nexus_stable_single_controller.js <<'JS'
 (function(){
   console.log("[SOC NEXUS SINGLE CONTROLLER ACTIVE]");
 

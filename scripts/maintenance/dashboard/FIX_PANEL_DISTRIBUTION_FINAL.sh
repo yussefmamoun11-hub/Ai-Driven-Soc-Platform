@@ -5,9 +5,9 @@ cd /home/youssef-amr/soc_project
 mkdir -p backups/panel_distribution_$(date +%Y%m%d_%H%M%S)
 BKP=$(ls -td backups/panel_distribution_* | head -1)
 
-cp -a force_packet_capture_dom_v2.js "$BKP/force_packet_capture_dom_v2.js.bak" 2>/dev/null || true
+cp -a frontend/patches/force_packet_capture_dom_v2.js "$BKP/force_packet_capture_dom_v2.js.bak" 2>/dev/null || true
 
-cat > force_packet_capture_dom_v2.js <<'JS'
+cat > frontend/patches/force_packet_capture_dom_v2.js <<'JS'
 (function(){
   console.log("[SOC NEXUS FINAL PANEL DISTRIBUTOR ACTIVE]");
 
@@ -182,11 +182,11 @@ cat > force_packet_capture_dom_v2.js <<'JS'
 JS
 
 # وقف أي writer قديم فيه tmp errors
-pkill -f soc_live_panels_stable_writer.py 2>/dev/null || true
+pkill -f services/monitoring/soc_live_panels_stable_writer.py 2>/dev/null || true
 
 # شغل الكاتب الوحيد
-pkill -f soc_nexus_live_state_writer.py 2>/dev/null || true
-nohup python3 soc_nexus_live_state_writer.py > runtime/nexus_live_state.log 2>&1 &
+pkill -f services/monitoring/soc_nexus_live_state_writer.py 2>/dev/null || true
+nohup python3 services/monitoring/soc_nexus_live_state_writer.py > runtime/nexus_live_state.log 2>&1 &
 
 echo "✅ Final panel distributor installed"
 echo "اعمل Ctrl+F5 في المتصفح"
