@@ -8,7 +8,7 @@ TS=$(date +"%Y%m%d_%H%M%S")
 BACKUP="/home/youssef-amr/soc_project_BACKUP_PACKET_STREAM_$TS"
 cp -r "$PROJECT" "$BACKUP"
 
-cat > packet_stream_server.py <<'PY'
+cat > services/network/packet_stream_server.py <<'PY'
 #!/usr/bin/env python3
 import json, re, time, threading
 from pathlib import Path
@@ -123,9 +123,9 @@ print(f"Packet Stream Server running on :{PORT}", flush=True)
 ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
 PY
 
-chmod +x packet_stream_server.py
+chmod +x services/network/packet_stream_server.py
 
-cat > packet_stream_dashboard_patch.js <<'JS'
+cat > frontend/patches/packet_stream_dashboard_patch.js <<'JS'
 (function(){
   console.log("ENTERPRISE PACKET STREAM ACTIVE");
 
@@ -238,10 +238,10 @@ JS
 for f in index.html frontend/index.html monitor/frontend/index.html; do
   [ -f "$f" ] || continue
   dir=$(dirname "$f")
-  [ "$dir" != "." ] && cp packet_stream_dashboard_patch.js "$dir/packet_stream_dashboard_patch.js"
+  [ "$dir" != "." ] && cp frontend/patches/packet_stream_dashboard_patch.js "$dir/packet_stream_dashboard_patch.js"
 
-  if ! grep -q "packet_stream_dashboard_patch.js" "$f"; then
-    sed -i 's#</body>#<script src="packet_stream_dashboard_patch.js"></script>\n</body>#i' "$f"
+  if ! grep -q "frontend/patches/packet_stream_dashboard_patch.js" "$f"; then
+    sed -i 's#</body>#<script src="frontend/patches/packet_stream_dashboard_patch.js"></script>\n</body>#i' "$f"
   fi
 done
 
@@ -254,7 +254,7 @@ After=network.target
 Type=simple
 User=root
 WorkingDirectory=$PROJECT
-ExecStart=/usr/bin/python3 $PROJECT/packet_stream_server.py
+ExecStart=/usr/bin/python3 $PROJECT/services/network/packet_stream_server.py
 Restart=always
 RestartSec=2
 

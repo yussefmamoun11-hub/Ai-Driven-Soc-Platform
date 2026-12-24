@@ -219,7 +219,7 @@ BACKEND
 chmod +x "$PROJECT_DIR/scripts/runtime/soc_enterprise_authlog_live.sh"
 
 echo "[3] Creating frontend live controller..."
-cat > "$PROJECT_DIR/live_all_panels_controller.js" <<'FRONTEND'
+cat > "$PROJECT_DIR/frontend/patches/live_all_panels_controller.js" <<'FRONTEND'
 const LIVE_FILES = {
   metrics: "data/metrics.json",
   incident: "data/incident_status.json",
@@ -317,13 +317,13 @@ FRONTEND
 echo "[4] Injecting frontend controller..."
 for f in "$PROJECT_DIR/index.html" "$PROJECT_DIR/frontend/index.html" "$PROJECT_DIR/monitor/frontend/index.html"; do
   [ -f "$f" ] || continue
-  if ! grep -q "live_all_panels_controller.js" "$f"; then
-    sed -i 's#</body>#<script src="live_all_panels_controller.js"></script>\n</body>#i' "$f"
+  if ! grep -q "frontend/patches/live_all_panels_controller.js" "$f"; then
+    sed -i 's#</body>#<script src="frontend/patches/live_all_panels_controller.js"></script>\n</body>#i' "$f"
   fi
 done
 
-cp "$PROJECT_DIR/live_all_panels_controller.js" "$PROJECT_DIR/frontend/live_all_panels_controller.js" 2>/dev/null || true
-cp "$PROJECT_DIR/live_all_panels_controller.js" "$PROJECT_DIR/monitor/frontend/live_all_panels_controller.js" 2>/dev/null || true
+cp "$PROJECT_DIR/frontend/patches/live_all_panels_controller.js" "$PROJECT_DIR/frontend/live_all_panels_controller.js" 2>/dev/null || true
+cp "$PROJECT_DIR/frontend/patches/live_all_panels_controller.js" "$PROJECT_DIR/monitor/frontend/live_all_panels_controller.js" 2>/dev/null || true
 
 echo "[5] Fixing permissions..."
 mkdir -p "$PROJECT_DIR/data" "$PROJECT_DIR/outputs" "$PROJECT_DIR/final_attack_snapshot"

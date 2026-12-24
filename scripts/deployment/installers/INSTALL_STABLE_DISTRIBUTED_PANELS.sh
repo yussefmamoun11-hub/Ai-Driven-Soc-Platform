@@ -6,11 +6,11 @@ BKP="backups/stable_distributed_$(date +%Y%m%d_%H%M%S)"
 mkdir -p "$BKP"
 cp index.html "$BKP/index.html.bak"
 
-pkill -f soc_nexus_live_state_writer.py 2>/dev/null || true
-pkill -f soc_live_panels_stable_writer.py 2>/dev/null || true
-pkill -f soc_ai_full_pipeline_live.py 2>/dev/null || true
+pkill -f services/monitoring/soc_nexus_live_state_writer.py 2>/dev/null || true
+pkill -f services/monitoring/soc_live_panels_stable_writer.py 2>/dev/null || true
+pkill -f services/ai/soc_ai_full_pipeline_live.py 2>/dev/null || true
 
-cat > soc_panel_live_distributor.py <<'PY'
+cat > services/monitoring/soc_panel_live_distributor.py <<'PY'
 #!/usr/bin/env python3
 import re,json,time,datetime
 from pathlib import Path
@@ -163,7 +163,7 @@ if __name__=="__main__":
     main()
 PY
 
-cat > soc_nexus_stable_dom.js <<'JS'
+cat > frontend/patches/soc_nexus_stable_dom.js <<'JS'
 (function(){
   console.log("[STABLE DISTRIBUTED PANELS ACTIVE]");
   let lastHash="", stable={};
@@ -296,20 +296,20 @@ s=p.read_text()
 
 # disable only conflicting packet DOM scripts
 for src in [
- 'packet_capture_fix.js',
- 'force_packet_capture_override.js',
- 'force_packet_capture_dom_v2.js',
- 'soc_packet_enterprise_fix.js'
+ 'frontend/patches/packet_capture_fix.js',
+ 'frontend/patches/force_packet_capture_override.js',
+ 'frontend/patches/force_packet_capture_dom_v2.js',
+ 'frontend/patches/soc_packet_enterprise_fix.js'
 ]:
     s=s.replace(f'<script src="{src}"></script>', f'<!-- disabled stable distributor: {src} -->')
 
-if '<script src="soc_nexus_stable_dom.js"></script>' not in s:
-    s=s.replace('</body>', '<script src="soc_nexus_stable_dom.js"></script>\n</body>')
+if '<script src="frontend/patches/soc_nexus_stable_dom.js"></script>' not in s:
+    s=s.replace('</body>', '<script src="frontend/patches/soc_nexus_stable_dom.js"></script>\n</body>')
 
 p.write_text(s)
 PY
 
-nohup python3 soc_panel_live_distributor.py > runtime/stable_distributor.log 2>&1 &
+nohup python3 services/monitoring/soc_panel_live_distributor.py > runtime/stable_distributor.log 2>&1 &
 
 echo "✅ Stable live distributor installed"
 echo "Now press Ctrl+F5"

@@ -4,7 +4,7 @@ set -e
 PROJECT="/home/youssef-amr/soc_project"
 cd "$PROJECT"
 
-cat > packet_capture_dashboard.py <<'PY'
+cat > services/network/packet_capture_dashboard.py <<'PY'
 #!/usr/bin/env python3
 import re, json
 from pathlib import Path
@@ -116,7 +116,7 @@ print("Enterprise Packet Capture Dashboard running on :9102", flush=True)
 ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
 PY
 
-chmod +x packet_capture_dashboard.py
+chmod +x services/network/packet_capture_dashboard.py
 
 sudo tee /etc/systemd/system/soc-packet-dashboard.service > /dev/null <<SERVICE
 [Unit]
@@ -127,7 +127,7 @@ After=network.target
 Type=simple
 User=root
 WorkingDirectory=$PROJECT
-ExecStart=/usr/bin/python3 $PROJECT/packet_capture_dashboard.py
+ExecStart=/usr/bin/python3 $PROJECT/services/network/packet_capture_dashboard.py
 Restart=always
 RestartSec=2
 
