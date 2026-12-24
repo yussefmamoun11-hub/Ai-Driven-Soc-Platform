@@ -33,32 +33,44 @@ The interactive tool includes workflows for reconnaissance, an SSH attack simula
 
 ```text
 AI-Driven-Soc-Platform/
+├── README.md
+├── requirements.txt
 ├── main.py                         # CLI entry point
-├── soc_unified_8080_live.py        # Live dashboard / SIEM service
+├── soc_unified_8080_live.py        # Live dashboard service (port 8080)
 ├── index.html                      # Dashboard served by the live service
 ├── src/
 │   ├── soc_tool/                   # SSH attack-simulation CLI
-│   ├── detection_engine/           # Detection-engine package area
-│   └── core/                       # Shared core package area
-├── frontend/                       # Frontend assets and iterations
-├── monitor/                        # Monitor-side frontend assets
-├── data/                           # Runtime / supporting data
+│   ├── detection_engine/           # Detection package area
+│   └── core/                       # Shared package area
+├── services/
+│   ├── ai/                         # AI and analysis prototypes
+│   ├── detection/                  # Detection and SIEM services
+│   ├── monitoring/                 # Live state and panel writers
+│   ├── network/                    # Packet capture and stream services
+│   └── reporting/                  # PDF and incident reporting
+├── tools/
+│   ├── health/                     # Health checks
+│   ├── maintenance/                # Repository maintenance utilities
+│   └── setup/                      # Project bootstrap utilities
+├── frontend/
+│   ├── patches/                    # Source copies of frontend patches
+│   └── ...                         # Existing dashboard assets
+├── scripts/
+│   ├── deployment/
+│   ├── maintenance/
+│   ├── operations/
+│   ├── runtime/
+│   └── setup/
+├── docs/                           # Reports, reviews, diagnostics, notes
+├── data/                           # Supporting and runtime data
 ├── evidence/                       # Project evidence
 ├── incidents/                      # Incident artifacts
 ├── logs/                           # Log artifacts
 ├── outputs/                        # Generated outputs
 ├── siem_logs/                      # SIEM log data
 ├── timeline/                       # Timeline and metrics data
-├── docs/
-│   ├── diagnostics/
-│   ├── notes/
-│   ├── reference/
-│   ├── reports/
-│   └── reviews/
-├── backups/                        # Existing installer/runtime backup area
-└── archive/
-    ├── backups/                    # Historical backup files
-    └── diagnostic-dumps/           # Archived raw diagnostic chunks
+├── backups/                        # Existing installer backup area
+└── archive/                        # Historical backups and diagnostic dumps
 ```
 
 Operational shell scripts remain in the repository root to avoid changing paths that existing scripts may rely on. Review their contents before running them: some scripts contain machine-specific project paths and assume a local `venv/` directory.
@@ -99,7 +111,7 @@ The live dashboard reads `/var/log/auth.log`. Make sure this file exists on the 
 
 ## Operational scripts
 
-Shell scripts are grouped under `scripts/` by purpose. See [scripts/README.md](scripts/README.md) for the index and execution notes. Some scripts contain machine-specific paths and assume a local `venv/` directory; review before running.
+Shell scripts are grouped under `scripts/` by purpose. See [scripts/README.md](scripts/README.md) for the index and execution notes. Some scripts contain machine-specific paths and assume a local `venv/` directory; review before running. Supporting Python services are grouped under `services/`, and frontend patch sources are grouped under `frontend/patches/`.
 
 ## Run the live dashboard
 
@@ -126,6 +138,18 @@ The service binds to `0.0.0.0:8080` by default. See the security notes below bef
 | `/api/live/correlation` | Returns the current in-memory event timeline |
 
 The Socket.IO service emits `soc_event`, `packet_event`, and `correlation_event`. On connection, the client receives a `soc_bootstrap` payload.
+
+## Run supporting services
+
+Run auxiliary services from the repository root so their relative paths resolve as expected. Examples:
+
+```bash
+python3 services/monitoring/soc_nexus_live_state_writer.py
+python3 services/network/packet_stream_server.py
+python3 tools/health/soc_final_health_check.py
+```
+
+These are supporting/alternate services; the primary live dashboard remains `soc_unified_8080_live.py`.
 
 ## Run the CLI
 

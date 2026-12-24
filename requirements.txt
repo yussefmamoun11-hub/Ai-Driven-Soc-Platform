@@ -2,3 +2,7 @@ Flask
 Flask-SocketIO
 eventlet
 paramiko
+fpdf2
+reportlab
+watchdog
+websocket-client

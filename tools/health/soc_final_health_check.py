@@ -12,8 +12,8 @@ ROOT = Path("/home/youssef-amr/soc_project")
 
 checks = [
     ("Dashboard", ROOT / "soc_unified_8080_live.py"),
-    ("Truth Writer", ROOT / "soc_nexus_truth_writer.py"),
-    ("Live State Writer", ROOT / "soc_nexus_live_state_writer.py"),
+    ("Truth Writer", ROOT / "services/monitoring/soc_nexus_truth_writer.py"),
+    ("Live State Writer", ROOT / "services/monitoring/soc_nexus_live_state_writer.py"),
     ("Panel State", ROOT / "outputs/panel_live_state.json"),
     ("Alerts", ROOT / "outputs/alerts.json"),
     ("Correlation", ROOT / "outputs/correlation.json"),
