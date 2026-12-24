@@ -182,7 +182,7 @@ JSON
     cp outputs/*.json final_attack_snapshot/ 2>/dev/null || true
   fi
 
-python3 /home/youssef-amr/soc_project/update_packet_capture.py >/dev/null 2>&1
+python3 /home/youssef-amr/soc_project/services/network/update_packet_capture.py >/dev/null 2>&1
   echo "[$NOW] UPDATED | Attempts=$ATTEMPTS Success=$SUCCESS Status=$STATUS"
 }
 
