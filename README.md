@@ -73,7 +73,13 @@ AI-Driven-Soc-Platform/
 └── archive/                        # Historical backups and diagnostic dumps
 ```
 
-Operational shell scripts remain in the repository root to avoid changing paths that existing scripts may rely on. Review their contents before running them: some scripts contain machine-specific project paths and assume a local `venv/` directory.
+Operational shell scripts are grouped under `scripts/`. See [scripts/README.md](scripts/README.md) for the index and execution notes. Supporting Python services live under `services/`, while frontend patch sources are kept under `frontend/patches/`. Some scripts contain machine-specific project paths and assume a local `venv/` directory; review them before running.
+
+Run helper scripts from the repository root using their full paths. For example:
+
+```bash
+bash scripts/deployment/startup/START_UNIFIED_8080_LIVE_SIEM_SAFE.sh
+```
 
 ## Technology
 
