@@ -8,7 +8,7 @@ echo " FIXING: Packet Capture · Deep Inspection"
 echo "========================================"
 
 # Create live packet source from auth.log
-cat > update_packet_capture.py <<'PY'
+cat > services/network/update_packet_capture.py <<'PY'
 #!/usr/bin/env python3
 import json
 import re
@@ -93,16 +93,16 @@ if __name__ == "__main__":
     main()
 PY
 
-chmod +x update_packet_capture.py
+chmod +x services/network/update_packet_capture.py
 
 # Patch the main live service to call packet updater
-if ! grep -q "update_packet_capture.py" soc_enterprise_authlog_live.sh; then
-  sed -i '/UPDATED |/i python3 /home/youssef-amr/soc_project/update_packet_capture.py >/dev/null 2>&1' \
-    soc_enterprise_authlog_live.sh
+if ! grep -q "services/network/update_packet_capture.py" scripts/runtime/soc_enterprise_authlog_live.sh; then
+  sed -i '/UPDATED |/i python3 /home/youssef-amr/soc_project/services/network/update_packet_capture.py >/dev/null 2>&1' \
+    scripts/runtime/soc_enterprise_authlog_live.sh
 fi
 
 # Run once immediately
-python3 update_packet_capture.py
+python3 services/network/update_packet_capture.py
 
 # Restart service
 sudo systemctl restart soc-live-panels.service
