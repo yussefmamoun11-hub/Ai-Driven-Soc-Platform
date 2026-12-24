@@ -3,6 +3,7 @@ set -e
 
 PROJECT="/home/youssef-amr/soc_project"
 cd "$PROJECT"
+mkdir -p scripts/runtime
 
 TS=$(date +"%Y%m%d_%H%M%S")
 BACKUP="/home/youssef-amr/soc_project_BACKUP_PACKET_ENTERPRISE_$TS"
@@ -72,7 +73,7 @@ PY
 
 chmod +x packet_capture_live_writer.py
 
-cat > packet_capture_live_service.sh <<'SH'
+cat > scripts/runtime/packet_capture_live_service.sh <<'SH'
 #!/bin/bash
 cd /home/youssef-amr/soc_project || exit 1
 
@@ -84,7 +85,7 @@ while read line; do
 done
 SH
 
-chmod +x packet_capture_live_service.sh
+chmod +x scripts/runtime/packet_capture_live_service.sh
 
 cat > packet_capture_inline_patch.txt <<'JS'
 <script>
@@ -196,7 +197,7 @@ After=network.target
 Type=simple
 User=root
 WorkingDirectory=$PROJECT
-ExecStart=/bin/bash $PROJECT/packet_capture_live_service.sh
+ExecStart=/bin/bash $PROJECT/scripts/runtime/packet_capture_live_service.sh
 Restart=always
 RestartSec=2
 

@@ -12,12 +12,13 @@ echo " SOC FINAL ONE SCRIPT"
 echo "===================================="
 
 cd "$PROJECT_DIR"
+mkdir -p "$PROJECT_DIR/scripts/runtime"
 
 echo "[1] Backup..."
 cp -r "$PROJECT_DIR" "$BACKUP"
 
 echo "[2] Creating live auth-log backend..."
-cat > "$PROJECT_DIR/soc_enterprise_authlog_live.sh" <<'BACKEND'
+cat > "$PROJECT_DIR/scripts/runtime/soc_enterprise_authlog_live.sh" <<'BACKEND'
 #!/bin/bash
 
 cd ~/soc_project || exit 1
@@ -215,7 +216,7 @@ while read line; do
 done
 BACKEND
 
-chmod +x "$PROJECT_DIR/soc_enterprise_authlog_live.sh"
+chmod +x "$PROJECT_DIR/scripts/runtime/soc_enterprise_authlog_live.sh"
 
 echo "[3] Creating frontend live controller..."
 cat > "$PROJECT_DIR/live_all_panels_controller.js" <<'FRONTEND'
@@ -338,7 +339,7 @@ After=network.target
 Type=simple
 User=$USER_NAME
 WorkingDirectory=$PROJECT_DIR
-ExecStart=$PROJECT_DIR/soc_enterprise_authlog_live.sh
+ExecStart=$PROJECT_DIR/scripts/runtime/soc_enterprise_authlog_live.sh
 Restart=always
 RestartSec=2
 

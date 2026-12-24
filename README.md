@@ -97,6 +97,10 @@ python -m pip install -r requirements.txt
 
 The live dashboard reads `/var/log/auth.log`. Make sure this file exists on the Linux host and that the account running the service has permission to read it. The service will wait while the file is unavailable.
 
+## Operational scripts
+
+Shell scripts are grouped under `scripts/` by purpose. See [scripts/README.md](scripts/README.md) for the index and execution notes. Some scripts contain machine-specific paths and assume a local `venv/` directory; review before running.
+
 ## Run the live dashboard
 
 From the repository root, with the virtual environment activated:
