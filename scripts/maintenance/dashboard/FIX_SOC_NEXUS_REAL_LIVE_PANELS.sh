@@ -5,9 +5,9 @@ cd /home/youssef-amr/soc_project
 mkdir -p outputs data runtime backups/live_panel_fix_$(date +%Y%m%d_%H%M%S)
 BKP=$(ls -td backups/live_panel_fix_* | head -1)
 
-cp -a force_packet_capture_dom_v2.js "$BKP/force_packet_capture_dom_v2.js.bak" 2>/dev/null || true
+cp -a frontend/patches/force_packet_capture_dom_v2.js "$BKP/force_packet_capture_dom_v2.js.bak" 2>/dev/null || true
 
-cat > soc_nexus_live_state_writer.py <<'PY'
+cat > services/monitoring/soc_nexus_live_state_writer.py <<'PY'
 #!/usr/bin/env python3
 import re,json,time,datetime
 from pathlib import Path
@@ -135,7 +135,7 @@ if __name__=="__main__":
     main()
 PY
 
-cat > force_packet_capture_dom_v2.js <<'JS'
+cat > frontend/patches/force_packet_capture_dom_v2.js <<'JS'
 (function(){
   console.log("[SOC NEXUS LIVE PANEL FIX ACTIVE]");
 
@@ -246,11 +246,11 @@ cat > force_packet_capture_dom_v2.js <<'JS'
 })();
 JS
 
-chmod +x soc_nexus_live_state_writer.py
+chmod +x services/monitoring/soc_nexus_live_state_writer.py
 sudo chown -R $USER:$USER outputs data runtime
 
-pkill -f soc_nexus_live_state_writer.py 2>/dev/null || true
-nohup python3 soc_nexus_live_state_writer.py > runtime/nexus_live_state.log 2>&1 &
+pkill -f services/monitoring/soc_nexus_live_state_writer.py 2>/dev/null || true
+nohup python3 services/monitoring/soc_nexus_live_state_writer.py > runtime/nexus_live_state.log 2>&1 &
 
 echo "✅ FIX ACTIVE. Refresh browser with Ctrl+F5"
 tail -20 runtime/nexus_live_state.log

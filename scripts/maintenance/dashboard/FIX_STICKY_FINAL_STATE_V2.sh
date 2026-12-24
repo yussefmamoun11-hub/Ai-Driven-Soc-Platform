@@ -7,7 +7,7 @@ TS=$(date +"%Y%m%d_%H%M%S")
 BACKUP="/home/youssef-amr/soc_project_BACKUP_STICKY_V2_$TS"
 cp -r /home/youssef-amr/soc_project "$BACKUP"
 
-cat > sticky_final_state.js <<'JS'
+cat > frontend/patches/sticky_final_state.js <<'JS'
 (function () {
   console.log("Sticky Final State Enabled");
 
@@ -64,13 +64,13 @@ for f in index.html frontend/index.html monitor/frontend/index.html; do
   dir=$(dirname "$f")
 
   if [ "$dir" != "." ]; then
-    cp sticky_final_state.js "$dir/sticky_final_state.js"
+    cp frontend/patches/sticky_final_state.js "$dir/sticky_final_state.js"
   fi
 
-  if ! grep -q "sticky_final_state.js" "$f"; then
-    sed -i 's#<script src="live_all_panels_controller.js"></script>#<script src="sticky_final_state.js"></script>\n<script src="live_all_panels_controller.js"></script>#g' "$f"
-    if ! grep -q "sticky_final_state.js" "$f"; then
-      sed -i 's#</body>#<script src="sticky_final_state.js"></script>\n</body>#i' "$f"
+  if ! grep -q "frontend/patches/sticky_final_state.js" "$f"; then
+    sed -i 's#<script src="frontend/patches/live_all_panels_controller.js"></script>#<script src="frontend/patches/sticky_final_state.js"></script>\n<script src="frontend/patches/live_all_panels_controller.js"></script>#g' "$f"
+    if ! grep -q "frontend/patches/sticky_final_state.js" "$f"; then
+      sed -i 's#</body>#<script src="frontend/patches/sticky_final_state.js"></script>\n</body>#i' "$f"
     fi
   fi
 done
